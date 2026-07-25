@@ -128,7 +128,14 @@ public sealed class AsyncDisposableObjectPool<T>(ObjectPoolOptions<T> options)
    {
       if (item is not null)
       {
-         await item.DisposeAsync();
+         try
+         {
+            await item.DisposeAsync().ConfigureAwait(false);
+         }
+         catch
+         {
+            // Suppress exceptions during bulk pool drainage to ensure all elements are dequeued and disposed.
+         }
       }
    }
 

@@ -81,7 +81,14 @@ public sealed class DisposableObjectPool<T>(ObjectPoolOptions<T> options)
    
    private static void DisposeEntry(T? item)
    {
-      item?.Dispose();
+      try
+      {
+         item?.Dispose();
+      }
+      catch
+      {
+         // Suppress exceptions during bulk pool drainage to ensure all elements are dequeued and disposed.
+      }
    }
    
    private static void ThrowObjectDisposedException()
