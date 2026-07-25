@@ -1,4 +1,4 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Threading.Channels;
 
@@ -53,6 +53,12 @@ public sealed class PinnedBlockMemoryPool : MemoryPool<byte>
    /// </summary>
    private bool _isDisposed;
 
+   private long _createdBlocksCount;
+
+   public long CreatedBlocksCount => Volatile.Read(ref _createdBlocksCount);
+   public int InStoreBlocksCount => _blocks.Reader.Count;
+   public long RentedBlocksCount => CreatedBlocksCount - InStoreBlocksCount;
+
    /// <summary>
    /// A synchronization lock used to safely control access to resources during the pool's
    /// disposal process, ensuring thread-safe operations when releasing memory blocks.
@@ -64,9 +70,13 @@ public sealed class PinnedBlockMemoryPool : MemoryPool<byte>
       ArgumentOutOfRangeException.ThrowIfGreaterThan(size, BlockSizeInner, nameof(size));
       ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-      return _blocks.Reader.TryRead(out var block)
-         ? block
-         : new MemoryPoolBlock(this, BlockSize);
+      if (_blocks.Reader.TryRead(out var block))
+      {
+         return block;
+      }
+
+      Interlocked.Increment(ref _createdBlocksCount);
+      return new MemoryPoolBlock(this, BlockSize);
    }
 
    /// <summary>
