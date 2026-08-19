@@ -393,6 +393,251 @@ public ref struct ByteReader
       return result;
    }
 
+   /// <summary>
+   /// Attempts to read data up to the specified delimiter byte.
+   /// </summary>
+   /// <param name="span">When this method returns, the read-only span containing the read data.</param>
+   /// <param name="delimiter">The delimiter byte to search for.</param>
+   /// <param name="advancePastDelimiter"><see langword="true"/> to advance past the delimiter; otherwise, <see langword="false"/>.</param>
+   /// <returns><see langword="true"/> if the delimiter was found; otherwise, <see langword="false"/>.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public bool TryReadTo(out ReadOnlySpan<byte> span, byte delimiter, bool advancePastDelimiter = true)
+   {
+      if (_isSequence)
+      {
+         if (_sequenceReader.TryReadTo(out ReadOnlySequence<byte> seq, delimiter, advancePastDelimiter))
+         {
+            span = seq.IsSingleSegment ? seq.FirstSpan : seq.ToArray();
+            return true;
+         }
+
+         span = default;
+         return false;
+      }
+
+      var unread = _buffer[_position..];
+      var index = unread.IndexOf(delimiter);
+      if (index < 0)
+      {
+         span = default;
+         return false;
+      }
+
+      span = unread[..index];
+      _position += index + (advancePastDelimiter ? 1 : 0);
+      return true;
+   }
+
+   /// <summary>
+   /// Attempts to read data up to the specified multi-byte delimiter.
+   /// </summary>
+   /// <param name="span">When this method returns, the read-only span containing the read data.</param>
+   /// <param name="delimiter">The delimiter span to search for.</param>
+   /// <param name="advancePastDelimiter"><see langword="true"/> to advance past the delimiter; otherwise, <see langword="false"/>.</param>
+   /// <returns><see langword="true"/> if the delimiter was found; otherwise, <see langword="false"/>.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public bool TryReadTo(out ReadOnlySpan<byte> span, ReadOnlySpan<byte> delimiter, bool advancePastDelimiter = true)
+   {
+      if (_isSequence)
+      {
+         if (_sequenceReader.TryReadTo(out ReadOnlySequence<byte> seq, delimiter, advancePastDelimiter))
+         {
+            span = seq.IsSingleSegment ? seq.FirstSpan : seq.ToArray();
+            return true;
+         }
+
+         span = default;
+         return false;
+      }
+
+      var unread = _buffer[_position..];
+      var index = unread.IndexOf(delimiter);
+      if (index < 0)
+      {
+         span = default;
+         return false;
+      }
+
+      span = unread[..index];
+      _position += index + (advancePastDelimiter ? delimiter.Length : 0);
+      return true;
+   }
+
+   /// <summary>
+   /// Attempts to read data up to any byte matching the SIMD-accelerated <see cref="SearchValues{Byte}"/>.
+   /// </summary>
+   /// <param name="span">When this method returns, the read-only span containing the read data.</param>
+   /// <param name="searchValues">The vectorized search values.</param>
+   /// <param name="advancePastDelimiter"><see langword="true"/> to advance past the delimiter; otherwise, <see langword="false"/>.</param>
+   /// <returns><see langword="true"/> if a matching byte was found; otherwise, <see langword="false"/>.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public bool TryReadToAny(out ReadOnlySpan<byte> span, SearchValues<byte> searchValues, bool advancePastDelimiter = true)
+   {
+      return TryReadToAny(out span, searchValues, out _, advancePastDelimiter);
+   }
+
+   /// <summary>
+   /// Attempts to read data up to any byte matching the SIMD-accelerated <see cref="SearchValues{Byte}"/>, capturing the matched delimiter byte.
+   /// </summary>
+   /// <param name="span">When this method returns, the read-only span containing the read data.</param>
+   /// <param name="searchValues">The vectorized search values.</param>
+   /// <param name="matchedDelimiter">When this method returns, the delimiter byte that matched.</param>
+   /// <param name="advancePastDelimiter"><see langword="true"/> to advance past the delimiter; otherwise, <see langword="false"/>.</param>
+   /// <returns><see langword="true"/> if a matching byte was found; otherwise, <see langword="false"/>.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public bool TryReadToAny(
+      out ReadOnlySpan<byte> span,
+      SearchValues<byte> searchValues,
+      out byte matchedDelimiter,
+      bool advancePastDelimiter = true)
+   {
+      ArgumentNullException.ThrowIfNull(searchValues);
+
+      if (_isSequence)
+      {
+         var unreadSpan = _sequenceReader.UnreadSpan;
+         var idx = unreadSpan.IndexOfAny(searchValues);
+         if (idx >= 0)
+         {
+            matchedDelimiter = unreadSpan[idx];
+            span = unreadSpan[..idx];
+            _sequenceReader.Advance(idx + (advancePastDelimiter ? 1 : 0));
+            return true;
+         }
+
+         var totalConsumed = 0;
+         var seqReaderCopy = _sequenceReader;
+         while (!seqReaderCopy.End)
+         {
+            var curSpan = seqReaderCopy.UnreadSpan;
+            var pos = curSpan.IndexOfAny(searchValues);
+            if (pos >= 0)
+            {
+               matchedDelimiter = curSpan[pos];
+               var totalLen = totalConsumed + pos;
+               var arr = new byte[totalLen];
+               _sequenceReader.TryCopyTo(arr);
+               _sequenceReader.Advance(totalLen + (advancePastDelimiter ? 1 : 0));
+               span = arr;
+               return true;
+            }
+
+            totalConsumed += curSpan.Length;
+            seqReaderCopy.Advance(curSpan.Length);
+         }
+
+         span = default;
+         matchedDelimiter = 0;
+         return false;
+      }
+
+      var unread = _buffer[_position..];
+      var index = unread.IndexOfAny(searchValues);
+      if (index < 0)
+      {
+         span = default;
+         matchedDelimiter = 0;
+         return false;
+      }
+
+      matchedDelimiter = unread[index];
+      span = unread[..index];
+      _position += index + (advancePastDelimiter ? 1 : 0);
+      return true;
+   }
+
+   /// <summary>
+   /// Reads data up to the specified delimiter byte, throwing if the delimiter is not found.
+   /// </summary>
+   /// <param name="delimiter">The delimiter byte to search for.</param>
+   /// <param name="advancePastDelimiter"><see langword="true"/> to advance past the delimiter; otherwise, <see langword="false"/>.</param>
+   /// <returns>The read-only span containing the read data.</returns>
+   /// <exception cref="InvalidOperationException">Thrown if the delimiter is not found.</exception>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public ReadOnlySpan<byte> ReadTo(byte delimiter, bool advancePastDelimiter = true)
+   {
+      if (!TryReadTo(out var span, delimiter, advancePastDelimiter))
+      {
+         throw new InvalidOperationException($"Delimiter '{delimiter}' not found in buffer.");
+      }
+
+      return span;
+   }
+
+   /// <summary>
+   /// Reads data up to any byte matching the specified SIMD-accelerated search values, throwing if not found.
+   /// </summary>
+   /// <param name="searchValues">The vectorized search values.</param>
+   /// <param name="advancePastDelimiter"><see langword="true"/> to advance past the delimiter; otherwise, <see langword="false"/>.</param>
+   /// <returns>The read-only span containing the read data.</returns>
+   /// <exception cref="InvalidOperationException">Thrown if none of the search values are found.</exception>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public ReadOnlySpan<byte> ReadToAny(SearchValues<byte> searchValues, bool advancePastDelimiter = true)
+   {
+      if (!TryReadToAny(out var span, searchValues, advancePastDelimiter))
+      {
+         throw new InvalidOperationException("None of the search values were found in buffer.");
+      }
+
+      return span;
+   }
+
+   /// <summary>
+   /// Returns the relative index of the first occurrence of the specified byte value in the unread buffer.
+   /// </summary>
+   /// <param name="value">The byte value to find.</param>
+   /// <returns>The 0-based relative index, or -1 if not found.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public readonly int IndexOf(byte value)
+   {
+      return _isSequence
+         ? _sequenceReader.UnreadSpan.IndexOf(value)
+         : _buffer[_position..].IndexOf(value);
+   }
+
+   /// <summary>
+   /// Returns the relative index of the first occurrence of any matching byte in the unread buffer using SIMD acceleration.
+   /// </summary>
+   /// <param name="searchValues">The vectorized search values.</param>
+   /// <returns>The 0-based relative index, or -1 if not found.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public readonly int IndexOfAny(SearchValues<byte> searchValues)
+   {
+      ArgumentNullException.ThrowIfNull(searchValues);
+      return _isSequence
+         ? _sequenceReader.UnreadSpan.IndexOfAny(searchValues)
+         : _buffer[_position..].IndexOfAny(searchValues);
+   }
+
+   /// <summary>
+   /// Returns the relative index of the first occurrence of the specified byte sequence in the unread buffer.
+   /// </summary>
+   /// <param name="value">The byte sequence to find.</param>
+   /// <returns>The 0-based relative index, or -1 if not found.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public readonly int IndexOf(ReadOnlySpan<byte> value)
+   {
+      return _isSequence
+         ? _sequenceReader.UnreadSpan.IndexOf(value)
+         : _buffer[_position..].IndexOf(value);
+   }
+
+   /// <summary>
+   /// Determines whether the unread buffer contains the specified byte value.
+   /// </summary>
+   /// <param name="value">The byte value to locate.</param>
+   /// <returns><see langword="true"/> if found; otherwise, <see langword="false"/>.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public readonly bool Contains(byte value) => IndexOf(value) >= 0;
+
+   /// <summary>
+   /// Determines whether the unread buffer contains any of the bytes matching the specified SIMD-accelerated search values.
+   /// </summary>
+   /// <param name="searchValues">The vectorized search values.</param>
+   /// <returns><see langword="true"/> if found; otherwise, <see langword="false"/>.</returns>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public readonly bool ContainsAny(SearchValues<byte> searchValues) => IndexOfAny(searchValues) >= 0;
+
    private readonly string DebuggerView => _isSequence
       ? $"ByteReader[SeqConsumed={_sequenceReader.Consumed}/SeqRem={_sequenceReader.Remaining}]"
       : $"ByteReader[Pos={_position}/Cap={_buffer.Length}]";

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -39,7 +39,7 @@ public readonly ref struct TwoSpan<T>
          {
             return ref _first[index];
          }
-         
+
          return ref _second[index - _first.Length];
       }
    }
@@ -87,7 +87,7 @@ public readonly ref struct TwoSpan<T>
       {
          throw new ArgumentException("Destination span is too short.", nameof(destination));
       }
-      
+
       _first.CopyTo(destination);
       _second.CopyTo(destination[_first.Length..]);
    }
@@ -103,7 +103,7 @@ public readonly ref struct TwoSpan<T>
       {
          return false;
       }
-      
+
       _first.CopyTo(destination);
       _second.CopyTo(destination[_first.Length..]);
       return true;

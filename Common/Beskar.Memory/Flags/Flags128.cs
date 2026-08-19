@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 
 namespace Beskar.Memory.Flags;
@@ -60,6 +60,43 @@ public struct Flags128 : IEquatable<Flags128>
    {
       this[0] = new PackedBools64(lower);
       this[1] = new PackedBools64(upper);
+   }
+
+   /// <summary>
+   /// Sets the raw 64-bit values from the specified span.
+   /// </summary>
+   /// <param name="values">The raw 64-bit values to set.</param>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void SetRawValues(params ReadOnlySpan<ulong> values)
+   {
+      if (values.Length > 0) this[0] = new PackedBools64(values[0]);
+      if (values.Length > 1) this[1] = new PackedBools64(values[1]);
+   }
+
+   /// <summary>
+   /// Sets multiple bits to true in the bitset.
+   /// </summary>
+   /// <param name="bitIndices">The bit indices to set to true.</param>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void SetBits(params ReadOnlySpan<int> bitIndices)
+   {
+      for (var i = 0; i < bitIndices.Length; i++)
+      {
+         Set(bitIndices[i], true);
+      }
+   }
+
+   /// <summary>
+   /// Clears multiple bits (sets to false) in the bitset.
+   /// </summary>
+   /// <param name="bitIndices">The bit indices to clear.</param>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void ClearBits(params ReadOnlySpan<int> bitIndices)
+   {
+      for (var i = 0; i < bitIndices.Length; i++)
+      {
+         Set(bitIndices[i], false);
+      }
    }
 
    /// <inheritdoc />

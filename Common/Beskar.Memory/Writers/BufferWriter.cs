@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -183,7 +183,7 @@ public ref partial struct BufferWriter<T> : IDisposable
    /// <param name="span">The read-only span of items to write.</param>
    /// <exception cref="ObjectDisposedException">Thrown if this writer has already been disposed.</exception>
    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-   public void Write(scoped ReadOnlySpan<T> span)
+   public void Write(params scoped ReadOnlySpan<T> span)
    {
       ThrowIfDisposed();
       if (span.IsEmpty)

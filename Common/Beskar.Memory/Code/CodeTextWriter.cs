@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Beskar.Memory.Writers;
@@ -132,6 +132,13 @@ public ref partial struct CodeTextWriter : IDisposable
       => _writer.WriteLine(content, multiLine);
 
    /// <summary>
+   /// Writes the specified read-only character span followed by a new line character.
+   /// </summary>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void WriteLine(params scoped ReadOnlySpan<char> content)
+      => _writer.WriteLine(content);
+
+   /// <summary>
    /// Writes the specified string followed by a new line character.
    /// </summary>
    [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -151,6 +158,28 @@ public ref partial struct CodeTextWriter : IDisposable
    [MethodImpl(MethodImplOptions.AggressiveInlining)]
    public void WriteText(scoped ReadOnlySpan<char> text)
       => _writer.WriteText(text);
+
+   /// <summary>
+   /// Writes a formatted value directly to the writer without intermediate string allocations.
+   /// </summary>
+   /// <typeparam name="T">The type implementing <see cref="ISpanFormattable"/>.</typeparam>
+   /// <param name="value">The formattable value to write.</param>
+   /// <param name="format">The optional format span.</param>
+   /// <param name="provider">The optional format provider.</param>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void WriteFormatted<T>(
+      T value,
+      ReadOnlySpan<char> format = default,
+      IFormatProvider? provider = null)
+      where T : ISpanFormattable
+      => _writer.WriteFormatted(value, format, provider);
+
+   /// <summary>
+   /// Writes the specified read-only character span value.
+   /// </summary>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void Write(params scoped ReadOnlySpan<char> text)
+      => _writer.Write(text);
 
    /// <summary>
    /// Writes the specified read-only character span value, optionally handling multiple lines.

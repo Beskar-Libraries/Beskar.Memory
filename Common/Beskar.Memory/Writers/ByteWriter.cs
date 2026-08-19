@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics;
@@ -201,7 +201,7 @@ public ref partial struct ByteWriter : IDisposable
    /// <returns>The number of bytes written.</returns>
    /// <exception cref="ObjectDisposedException">Thrown if this writer has already been disposed.</exception>
    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-   public int WriteStringRaw(scoped ReadOnlySpan<char> text)
+   public int WriteStringRaw(params scoped ReadOnlySpan<char> text)
    {
       ThrowIfDisposed();
       var rawBytes = MemoryMarshal.AsBytes(text);
@@ -217,7 +217,7 @@ public ref partial struct ByteWriter : IDisposable
    /// <returns>The number of bytes written.</returns>
    /// <exception cref="ObjectDisposedException">Thrown if this writer has already been disposed.</exception>
    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-   public int WriteString(scoped ReadOnlySpan<char> text)
+   public int WriteString(params scoped ReadOnlySpan<char> text)
    {
       ThrowIfDisposed();
       return WriteString(text, Encoding.UTF8);
@@ -243,6 +243,45 @@ public ref partial struct ByteWriter : IDisposable
    }
 
    /// <summary>
+   /// Writes a formatted value directly as UTF-8 bytes to the buffer without intermediate string allocations.
+   /// </summary>
+   /// <typeparam name="T">The type implementing <see cref="IUtf8SpanFormattable"/>.</typeparam>
+   /// <param name="value">The formattable value to write.</param>
+   /// <param name="format">The optional format span.</param>
+   /// <param name="provider">The optional format provider.</param>
+   /// <returns>The number of UTF-8 bytes written.</returns>
+   /// <exception cref="ObjectDisposedException">Thrown if this writer has already been disposed.</exception>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public int WriteFormatted<T>(
+      T value,
+      ReadOnlySpan<char> format = default,
+      IFormatProvider? provider = null)
+      where T : IUtf8SpanFormattable
+   {
+      ThrowIfDisposed();
+
+      var freeSpan = _writer.AcquireSpan(Math.Max(32, _writer.FreeCapacity), false);
+      if (value.TryFormat(freeSpan, out var bytesWritten, format, provider))
+      {
+         _writer.Advance(bytesWritten);
+         return bytesWritten;
+      }
+
+      var size = Math.Max(64, freeSpan.Length * 2);
+      while (true)
+      {
+         var span = _writer.AcquireSpan(size, false);
+         if (value.TryFormat(span, out bytesWritten, format, provider))
+         {
+            _writer.Advance(bytesWritten);
+            return bytesWritten;
+         }
+
+         size *= 2;
+      }
+   }
+
+   /// <summary>
    /// Writes a single byte to the buffer, growing it if necessary.
    /// </summary>
    /// <param name="value">The byte to write.</param>
@@ -260,7 +299,19 @@ public ref partial struct ByteWriter : IDisposable
    /// <param name="buffer">The read-only span of bytes to write.</param>
    /// <exception cref="ObjectDisposedException">Thrown if this writer has already been disposed.</exception>
    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-   public void WriteBytes(ReadOnlySpan<byte> buffer)
+   public void WriteBytes(params ReadOnlySpan<byte> buffer)
+   {
+      ThrowIfDisposed();
+      _writer.Write(buffer);
+   }
+
+   /// <summary>
+   /// Writes a read-only span of bytes to the buffer, growing it if necessary.
+   /// </summary>
+   /// <param name="buffer">The read-only span of bytes to write.</param>
+   /// <exception cref="ObjectDisposedException">Thrown if this writer has already been disposed.</exception>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void Write(params ReadOnlySpan<byte> buffer)
    {
       ThrowIfDisposed();
       _writer.Write(buffer);

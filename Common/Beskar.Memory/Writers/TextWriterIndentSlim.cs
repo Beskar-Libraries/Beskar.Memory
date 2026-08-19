@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -43,7 +43,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
       [MethodImpl(MethodImplOptions.AggressiveInlining)]
       get => _currentLevel;
    }
-   
+
    private BufferWriter<char> _indentCache;
    private ReadOnlySpan<char> _currentLevelBuffer;
    private int _currentLevel;
@@ -70,10 +70,10 @@ public ref partial struct TextWriterIndentSlim : IDisposable
       NewLineCharacter = newLineChar;
       IndentCharacter = indentChar;
       IndentSize = indentSize;
-      
+
       _buffer = new BufferWriter<char>(buffer, initialMinGrowCapacity);
       _currentLevel = 0;
-      
+
       _indentCache = new BufferWriter<char>(indentBuffer);
       _indentCache.Fill(IndentCharacter);
       _currentLevelBuffer = [];
@@ -139,7 +139,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
       Write(content, multiLine);
       WriteLine();
    }
-   
+
    /// <summary>
    /// Writes the specified read-only character span followed by a new line character.
    /// </summary>
@@ -159,7 +159,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
       Write(text.AsSpan(), multiLine);
       WriteLine();
    }
-   
+
    /// <summary>
    /// Writes a string text.
    /// </summary>
@@ -168,7 +168,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
    {
       WriteText(text.AsSpan());
    }
-   
+
    /// <summary>
    /// Writes a read-only character span text.
    /// </summary>
@@ -177,6 +177,43 @@ public ref partial struct TextWriterIndentSlim : IDisposable
    {
       AddIndentOnDemand();
       _buffer.Write(text);
+   }
+
+   /// <summary>
+   /// Writes a formatted value directly to the writer without intermediate string allocations.
+   /// </summary>
+   /// <typeparam name="T">The type implementing <see cref="ISpanFormattable"/>.</typeparam>
+   /// <param name="value">The formattable value to write.</param>
+   /// <param name="format">The optional format span.</param>
+   /// <param name="provider">The optional format provider.</param>
+   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+   public void WriteFormatted<T>(
+      T value,
+      ReadOnlySpan<char> format = default,
+      IFormatProvider? provider = null)
+      where T : ISpanFormattable
+   {
+      AddIndentOnDemand();
+
+      var freeSpan = _buffer.AcquireSpan(Math.Max(32, _buffer.FreeCapacity), false);
+      if (value.TryFormat(freeSpan, out var charsWritten, format, provider))
+      {
+         _buffer.Advance(charsWritten);
+         return;
+      }
+
+      var size = Math.Max(64, freeSpan.Length * 2);
+      while (true)
+      {
+         var span = _buffer.AcquireSpan(size, false);
+         if (value.TryFormat(span, out charsWritten, format, provider))
+         {
+            _buffer.Advance(charsWritten);
+            return;
+         }
+
+         size *= 2;
+      }
    }
 
    /// <summary>
@@ -197,7 +234,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
             if (newLinePos >= 0)
             {
                var line = text[..newLinePos];
-               
+
                WriteIf(!line.IsEmpty, line);
                WriteLine();
 
@@ -230,9 +267,9 @@ public ref partial struct TextWriterIndentSlim : IDisposable
       if (condition)
       {
          Write(content, multiLine);
-      }  
+      }
    }
-   
+
    /// <summary>
    /// Increases the current indentation level.
    /// </summary>
@@ -251,10 +288,10 @@ public ref partial struct TextWriterIndentSlim : IDisposable
    {
       _currentLevel--;
       ArgumentOutOfRangeException.ThrowIfLessThan(_currentLevel, 0, nameof(_currentLevel));
-      
+
       _currentLevelBuffer = GetCurrentIndentBuffer();
    }
-   
+
    /// <summary>
    /// Acquires a span of the specified length.
    /// </summary>
@@ -263,7 +300,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
    {
       return _buffer.AcquireSpan(length, true);
    }
-   
+
    /// <summary>
    /// Acquires a span of the specified length, automatically applying the current indentation level on demand first.
    /// </summary>
@@ -273,20 +310,20 @@ public ref partial struct TextWriterIndentSlim : IDisposable
       AddIndentOnDemand();
       return _buffer.AcquireSpan(length, true);
    }
-   
+
    private void AddIndentOnDemand()
    {
       if (_currentLevelBuffer.IsEmpty)
       {
          return;
       }
-      
+
       if (_buffer.Position == 0 || _buffer.WrittenSpan[^1] == NewLineCharacter)
       {
          _buffer.Write(_currentLevelBuffer);
       }
    }
-   
+
    /// <summary>
    /// Gets a read-only character span representing the current indentation prefix.
    /// </summary>
@@ -299,7 +336,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
       }
 
       var levelCount = IndentSize * _currentLevel;
-      
+
       while (_indentCache.Position < levelCount)
       {
          _indentCache.Add(IndentCharacter);
@@ -307,7 +344,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
 
       return _indentCache.WrittenSpan[..levelCount];
    }
-   
+
    /// <summary>
    /// Returns a string representation of the written text content.
    /// </summary>
@@ -315,7 +352,7 @@ public ref partial struct TextWriterIndentSlim : IDisposable
    {
       return _buffer.WrittenSpan.ToString();
    }
-   
+
    /// <summary>
    /// Disposes the writer, returning rented memory blocks.
    /// </summary>
