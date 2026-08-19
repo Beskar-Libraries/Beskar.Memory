@@ -17,7 +17,7 @@ public class ByteWriterUtf8FormattingTests
       var writtenInt = writer.WriteFormatted(12345);
       Assert.Equal(5, writtenInt);
 
-      var separator = writer.WriteStringRaw(":");
+      var separator = writer.WriteString(":");
 
       var guid = Guid.Parse("d3b07384-d113-4679-b1d6-11f8101a88b5");
       var writtenGuid = writer.WriteFormatted(guid, "D");

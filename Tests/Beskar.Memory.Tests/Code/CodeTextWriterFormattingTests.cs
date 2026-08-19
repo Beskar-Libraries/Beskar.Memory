@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Xunit;
 using Beskar.Memory.Code;
 using Beskar.Memory.Writers;
@@ -34,7 +35,7 @@ public class CodeTextWriterFormattingTests
       var writer = new TextWriterIndentSlim(buffer);
 
       writer.UpIndent();
-      writer.WriteFormatted(100.5, "F1");
+      writer.WriteFormatted(100.5, "F1", CultureInfo.InvariantCulture);
       writer.WriteLine();
 
       var output = writer.ToString();
