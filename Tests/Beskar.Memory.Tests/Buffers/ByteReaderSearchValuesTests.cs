@@ -3,7 +3,6 @@ using System.Buffers;
 using System.Text;
 using Xunit;
 using Beskar.Memory.Buffers;
-using Beskar.Memory.Tests.Utils;
 
 namespace Beskar.Memory.Tests.Buffers;
 
