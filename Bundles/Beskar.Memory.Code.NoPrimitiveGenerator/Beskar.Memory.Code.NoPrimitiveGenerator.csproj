@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+   <PropertyGroup>
+      <TargetFramework>net10.0</TargetFramework>
+      <ImplicitUsings>enable</ImplicitUsings>
+      <Nullable>enable</Nullable>
+      <IsPackable>true</IsPackable>
+      <RootNamespace>Beskar.Memory.Code.NoPrimitiveGenerator</RootNamespace>
+   </PropertyGroup>
+
+   <PropertyGroup>
+      <Title>Beskar.Memory.Code.NoPrimitiveGenerator</Title>
+      <Description>Generates enums covering the entire range of their underlying primitive types.</Description>
+      <Authors>Marvin Drude</Authors>
+      <PackageLicenseExpression>MIT</PackageLicenseExpression>
+      <PackageReadmeFile>README.md</PackageReadmeFile>
+      <PublishRepositoryUrl>true</PublishRepositoryUrl>
+      <RepositoryUrl>https://github.com/MarvinDrude/Beskar.Memory</RepositoryUrl>
+      <IncludeSymbols>true</IncludeSymbols>
+      <IncludeSource>true</IncludeSource>
+      <EmbedUntrackedSources>true</EmbedUntrackedSources>
+      <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+   </PropertyGroup>
+
+   <ItemGroup>
+      <None Include="README.md" Pack="true" PackagePath="\" />
+   </ItemGroup>
+
+   <ItemGroup>
+      <ProjectReference 
+         Include="..\..\Generators\Beskar.Memory.Code.NoPrimitiveGenerator.Generator\Beskar.Memory.Code.NoPrimitiveGenerator.Generator.csproj"
+         ReferenceOutputAssembly="false" />
+         
+      <None Include="..\..\Generators\Beskar.Memory.Code.NoPrimitiveGenerator.Generator\bin\$(Configuration)\net10.0\Beskar.Memory.Code.NoPrimitiveGenerator.Generator.dll" 
+            Pack="true" 
+            PackagePath="analyzers/dotnet/cs" 
+            Visible="false" />
+          
+      <ProjectReference Include="..\..\Common\Beskar.Memory\Beskar.Memory.csproj" />
+   </ItemGroup>
+
+</Project>

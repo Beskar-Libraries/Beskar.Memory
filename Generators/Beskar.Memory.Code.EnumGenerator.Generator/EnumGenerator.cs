@@ -6,7 +6,7 @@ namespace Beskar.Memory.Code.EnumGenerator.Generator;
 public sealed partial class EnumGenerator : IIncrementalGenerator
 {
    public const string GeneratorName = "EnumGenerator";
-   public const string GeneratorVersion = "1.7.3";
+   public const string GeneratorVersion = "10.0.1";
 
    public void Initialize(IncrementalGeneratorInitializationContext context)
    {

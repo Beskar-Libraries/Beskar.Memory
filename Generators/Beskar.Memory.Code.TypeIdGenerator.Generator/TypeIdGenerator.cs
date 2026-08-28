@@ -6,7 +6,7 @@ namespace Beskar.Memory.Code.TypeIdGenerator.Generator;
 public sealed partial class TypeIdGenerator : IIncrementalGenerator
 {
    public const string GeneratorName = "TypeIdGenerator";
-   public const string GeneratorVersion = "1.7.3";
+   public const string GeneratorVersion = "10.0.1";
 
    public void Initialize(IncrementalGeneratorInitializationContext context)
    {

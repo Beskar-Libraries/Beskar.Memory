@@ -22,6 +22,7 @@
     <Project Path="Bundles/Beskar.Memory.Code.ObserveGenerator/Beskar.Memory.Code.ObserveGenerator.csproj" />
     <Project Path="Bundles/Beskar.Memory.Code.EnumGenerator/Beskar.Memory.Code.EnumGenerator.csproj" />
     <Project Path="Bundles/Beskar.Memory.Code.PacketGenerator/Beskar.Memory.Code.PacketGenerator.csproj" />
+    <Project Path="Bundles/Beskar.Memory.Code.NoPrimitiveGenerator/Beskar.Memory.Code.NoPrimitiveGenerator.csproj" />
   </Folder>
   <Folder Name="/Common/">
     <Project Path="Common/Beskar.Memory.Code/Beskar.Memory.Code.csproj" />
@@ -34,6 +35,7 @@
     <Project Path="Generators/Beskar.Memory.Code.EnumGenerator.Generator/Beskar.Memory.Code.EnumGenerator.Generator.csproj" />
     <Project Path="Generators/Beskar.Memory.Code.PacketGenerator.Generator/Beskar.Memory.Code.PacketGenerator.Generator.csproj" />
     <Project Path="Generators/Beskar.Memory.Serialization.Generator/Beskar.Memory.Serialization.Generator.csproj" />
+    <Project Path="Generators/Beskar.Memory.Code.NoPrimitiveGenerator.Generator/Beskar.Memory.Code.NoPrimitiveGenerator.Generator.csproj" />
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/Beskar.Memory.Tests/Beskar.Memory.Tests.csproj" />
@@ -42,6 +44,7 @@
     <Project Path="Tests/Beskar.Memory.Code.ObserveGenerator.Tests/Beskar.Memory.Code.ObserveGenerator.Tests.csproj" />
     <Project Path="Tests/Beskar.Memory.Code.EnumGenerator.Tests/Beskar.Memory.Code.EnumGenerator.Tests.csproj" />
     <Project Path="Tests/Beskar.Memory.Code.PacketGenerator.Tests/Beskar.Memory.Code.PacketGenerator.Tests.csproj" />
+    <Project Path="Tests/Beskar.Memory.Code.NoPrimitiveGenerator.Tests/Beskar.Memory.Code.NoPrimitiveGenerator.Tests.csproj" />
     <Project Path="Tests/Beskar.Memory.Code.Tests/Beskar.Memory.Code.Tests.csproj" />
     <Project Path="Tests/Beskar.Memory.Tests.Utils/Beskar.Memory.Tests.Utils.csproj" />
     <Project Path="Tests/Beskar.Memory.Serialization.Generator.Tests/Beskar.Memory.Serialization.Generator.Tests.csproj" />
