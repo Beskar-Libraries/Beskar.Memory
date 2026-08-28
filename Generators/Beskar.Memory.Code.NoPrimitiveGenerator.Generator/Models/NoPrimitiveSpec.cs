@@ -11,4 +11,5 @@ public readonly record struct NoPrimitiveSpec(
    string ValuePrefix,
    long MinValue,
    long MaxValue,
-   bool IsSigned);
+   bool IsSigned,
+   bool GenerateMathExtensions);

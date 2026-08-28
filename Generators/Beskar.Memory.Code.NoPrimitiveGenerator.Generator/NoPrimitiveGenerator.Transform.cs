@@ -84,6 +84,7 @@ public sealed partial class NoPrimitiveGenerator
 
       string? generatedName = null;
       string? valuePrefix = null;
+      var generateMathExtensions = true;
 
       foreach (var namedArg in attribute.NamedArguments)
       {
@@ -94,6 +95,10 @@ public sealed partial class NoPrimitiveGenerator
          else if (namedArg.Key == "ValuePrefix" && namedArg.Value.Value is string vPrefix && !string.IsNullOrWhiteSpace(vPrefix))
          {
             valuePrefix = vPrefix;
+         }
+         else if (namedArg.Key == "GenerateMathExtensions" && namedArg.Value.Value is bool gMath)
+         {
+            generateMathExtensions = gMath;
          }
       }
 
@@ -110,7 +115,8 @@ public sealed partial class NoPrimitiveGenerator
          valuePrefix,
          min,
          max,
-         isSigned);
+         isSigned,
+         generateMathExtensions);
 
       return builder.Build(spec);
    }
