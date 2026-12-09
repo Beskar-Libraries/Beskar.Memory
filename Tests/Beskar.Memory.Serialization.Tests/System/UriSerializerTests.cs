@@ -16,7 +16,7 @@ public class UriSerializerTests
       var tryRead = SerializerRegistry<Uri?>.GetTryRead();
       var calculate = SerializerRegistry<Uri?>.GetCalculateByteLength();
 
-      var value = new Uri("https://github.com/MarvinDrude/Beskar.Memory");
+      var value = new Uri("https://github.com/Beskar-Libraries/Beskar.Memory");
       var length = calculate(value);
       var buffer = new byte[length];
       var writer = new BufferWriter<byte>(buffer);

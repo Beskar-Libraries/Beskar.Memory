@@ -1,6 +1,6 @@
 <h1>
 <p align="center">
-   <img src="https://github.com/MarvinDrude/Beskar.Memory/blob/master/Resources/banner.png" alt="Logo" width="256" />
+   <img src="https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Memory/master/Resources/banner.png" alt="Logo" width="256" />
    <br />
    Beskar.Memory
 </p>
@@ -30,9 +30,9 @@
 
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-blueviolet)
 ![Code Poetry](https://img.shields.io/badge/code-is_poetry-orange)
-![Issues](https://img.shields.io/github/issues/MarvinDrude/Beskar.Memory)
-![Repo Size](https://img.shields.io/github/repo-size/MarvinDrude/Beskar.Memory.svg)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://raw.githubusercontent.com/MarvinDrude/Beskar.Memory/master/LICENSE.md)
+![Issues](https://img.shields.io/github/issues/Beskar-Libraries/Beskar.Memory)
+![Repo Size](https://img.shields.io/github/repo-size/Beskar-Libraries/Beskar.Memory.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Memory/master/LICENSE.md)
 
 ## About
 
@@ -176,3 +176,11 @@ Detailed documentation and architectural guides for `Beskar.Memory`:
 - **SIMD & Intrinsics Acceleration**: Leverages `SearchValues<byte>`, `BitOperations.PopCount`, and CPU registers for maximum hardware throughput.
 - **Reflection-Free Codegen**: Full compile-time Roslyn code generation guarantees instant startup performance and NativeAOT trim compatibility.
 - **No External Dependencies**: Pure, self-contained, enterprise-grade C# code.
+
+---
+
+## License
+
+Beskar.Memory is free and open-source software licensed under the [MIT License](https://github.com/Beskar-Libraries/Beskar.Memory/blob/master/LICENSE.md).
+
+Disclaimer: Beskar.Memory is an independent, free, open-source software project and is not affiliated with, endorsed by, or sponsored by The Walt Disney Company or Lucasfilm Ltd.
