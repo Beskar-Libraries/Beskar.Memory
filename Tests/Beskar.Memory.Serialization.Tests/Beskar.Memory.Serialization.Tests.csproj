@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+   <PropertyGroup>
+      <TargetFramework>net10.0</TargetFramework>
+   </PropertyGroup>
+
    <ItemGroup>
       <ProjectReference Include="..\..\Common\Beskar.Memory.Serialization\Beskar.Memory.Serialization.csproj" />
       <ProjectReference Include="..\..\Common\Beskar.Memory\Beskar.Memory.csproj" />
