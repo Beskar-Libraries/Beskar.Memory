@@ -1,10 +1,6 @@
-<h1>
 <p align="center">
-   <img src="https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Memory/master/Resources/banner.png" alt="Logo" width="256" />
-   <br />
-   Beskar.Memory
+   <img src="https://raw.githubusercontent.com/Beskar-Libraries/Beskar.Memory/master/Resources/banner.png" alt="Beskar.Memory" width="100%" />
 </p>
-</h1>
 <p align="center">
    Fast, <code>.NET 10</code> native, ultra-high-performance, zero-allocation memory and serialization suite.<br/>
    Built for modern <code>C#</code> with lock-free pools, SIMD bitsets, stack-safe buffer writers, and Roslyn source generators.<br/>
