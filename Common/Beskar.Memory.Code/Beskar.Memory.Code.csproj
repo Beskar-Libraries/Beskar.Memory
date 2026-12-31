@@ -11,7 +11,6 @@
       <Title>Beskar.Memory.Code</Title>
       <Description>Useful extensions and utilities for Source Generators backed by Beskar.Memory.</Description>
       <Authors>Marvin Drude</Authors>
-      <PackageLicenseExpression>MIT</PackageLicenseExpression>
       <PackageReadmeFile>README.md</PackageReadmeFile>
       <PublishRepositoryUrl>true</PublishRepositoryUrl>
       <RepositoryUrl>https://github.com/Beskar-Libraries/Beskar.Memory</RepositoryUrl>

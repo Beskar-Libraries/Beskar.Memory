@@ -8,6 +8,7 @@
       <FileVersion>10.0.0.1</FileVersion>
       <AssemblyVersion>10.0.0.0</AssemblyVersion>
       <PackageIcon>logo_small.png</PackageIcon>
+      <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
    </PropertyGroup>
 
    <PropertyGroup>
@@ -17,5 +18,6 @@
 
    <ItemGroup Condition="'$(IsPackable)' == 'true'">
       <None Include="$(MSBuildThisFileDirectory)Resources\logo_small.png" Pack="true" PackagePath="\" Visible="false" />
+      <None Include="$(MSBuildThisFileDirectory)LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
    </ItemGroup>
 </Project>
